@@ -39,6 +39,7 @@ Para ver a la vez a un jugador, abre también http://127.0.0.1:4173 (el navegado
 
 ## Cambios
 
-Lo que entra en `main` pasa las pruebas y se publica solo en https://tomi5855.github.io/torneo-poker/ en un par de minutos.
-Si las pruebas fallan, se queda publicada la versión anterior. Durante el torneo, mejor no subir nada.
+La web es https://worldpokerseriesvalencia.vercel.app. Lo que entra en `main` lo publica Vercel solo, en segundos.
+Pasa `npm test` antes de subir: Vercel no espera a las pruebas. Durante el torneo, mejor no subir nada.
+La dirección antigua (tomi5855.github.io/torneo-poker) solo redirige a la nueva.
 Si tocas `esquema.sql`, hay que volver a ejecutarlo en Supabase. El repositorio es público: ninguna clave secreta va aquí.

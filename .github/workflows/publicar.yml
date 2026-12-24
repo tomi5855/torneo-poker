@@ -1,4 +1,4 @@
-# Cada cambio que entra en main pasa las pruebas y se publica solo en https://tomi5855.github.io/torneo-poker/
+# Pasa las pruebas y actualiza la dirección antigua, que redirige a https://worldpokerseriesvalencia.vercel.app
 name: Publicar
 on:
   push:
