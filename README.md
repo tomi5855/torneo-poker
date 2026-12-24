@@ -39,5 +39,6 @@ Para ver a la vez a un jugador, abre también http://127.0.0.1:4173 (el navegado
 
 ## Cambios
 
-Trabaja en una rama y abre un pull request. Con el plan gratuito de Vercel y el repositorio privado, solo se publican
-los cambios cuyo autor es el dueño del proyecto. Si tocas `esquema.sql`, hay que volver a ejecutarlo en Supabase.
+Lo que entra en `main` pasa las pruebas y se publica solo en https://tomi5855.github.io/torneo-poker/ en un par de minutos.
+Si las pruebas fallan, se queda publicada la versión anterior. Durante el torneo, mejor no subir nada.
+Si tocas `esquema.sql`, hay que volver a ejecutarlo en Supabase. El repositorio es público: ninguna clave secreta va aquí.
