@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Torneo de póker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B0C08">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head><body>
+<div class="bg"><picture><source media="(max-aspect-ratio:1/1)" srcset="mesa-alta.jpg"><img src="mesa-ancha.jpg" alt=""></picture></div>
+<nav><div class="in"><button data-v="inicio">Inicio</button><button data-v="directo">En directo</button><button data-v="mando" class="org">Mando</button></div></nav>
+
+<main id="v-inicio">
+<section class="band hero"><div class="in"><h1>Torneo de póker</h1><p>Una noche, 20.000 fichas cada uno y sobres sorpresa por cada eliminación.</p>
+<div class="facts"><div><b>Mié 30 dic</b><span id="cd"></span></div><div><b>19:00</b>llegada</div><div><b>Por decidir</b>sitio</div><div><b>40 €</b>entrada</div><div><b>30</b>plazas</div></div></div></section>
+<section class="band"><div class="in cols"><div><h2>Apúntate</h2><form id="join"><label for="name">Tu nombre (es el que verán todos)</label><input id="name" type="text" maxlength="14" autocomplete="off" placeholder="Nombre"><label class="chk"><input id="ok" type="checkbox">He leído las reglas y las acepto</label><button class="main">Me apunto</button><div class="msg" id="jm" role="status"></div></form>
+<ol class="how"><li>Te apuntas y sales como <span class="tag">Pendiente</span></li><li>Envías el Bizum de 40 € al organizador.</li><li>Cuando lo acepta, pasas a <span class="tag ok">Pagado</span> y la plaza es tuya.</li></ol></div>
+<div><h2 id="cnt"></h2><div class="bar"><i id="cb"></i></div><ul id="list"></ul></div></div></section>
+<section class="band"><div class="in"><h2>Cómo va la noche</h2><ul class="steps"><li><div class="n">19:15</div>Sorteo de mesas y primera mano. Si te quedas a cero, puedes recomprar por 40 €, dos veces como mucho.</li><li><div class="n">20:15</div>Cierran las recompras. Quince minutos para cenar algo.</li><li><div class="n">20:30</div>Eliminaciones. Quien echa a alguien abre un sobre.</li><li><div class="n">≈ 23:00</div>Final. Gana el último que quede, o pactan los que siguen.</li></ul></div></section>
+<section class="band"><div class="in"><h2>Tus 20.000 fichas</h2><div class="chips" id="chips"></div></div></section>
+<section class="band"><div class="in cols"><div><h2>Qué se gana</h2><div id="lockp"></div></div><div><h2>El sobre sorpresa</h2><p>De cada entrada, 30 € van a premios y 10 € a los sobres. Durante las recompras no se abre ninguno: se acumulan.</p><p style="margin:12px 0 20px">Desde las 20:30, cada vez que eliminas a alguien eliges un sobre y te llevas lo que haya dentro. Casi todos llevan 5 o 10 €. Uno lleva mucho más, y nadie sabe cuál es.</p><div id="lockb"></div></div></div>
+</section>
+<section class="band"><div class="in"><h2>Reglas</h2><div class="cols" id="rules"></div></div></section>
+<section class="band"><div class="in"><h2>Ciegas</h2><table><thead><tr><th>Hora</th><th>Nivel</th><th>Ciegas</th></tr></thead><tbody id="blinds"></tbody></table></div></section></main>
+
+<main id="live" hidden><div class="band"><div class="subs" role="group" aria-label="En directo"><button data-v="directo">Partida</button><button data-v="mesas">Mesas</button><button data-v="sobres">Sobres <span id="pn"></span></button></div></div>
+<div class="band"><ol class="stage" id="stage"></ol></div><div class="band org"><div class="in now" id="now1"></div></div>
+<div id="v-directo"><section class="band clock" id="tv"><div class="in"><h3 id="lv"></h3><button class="n time" id="tm" aria-label="Pausar o reanudar el reloj"></button><div class="bar lvb"><i id="lvb"></i></div><div class="n bl" id="bl"></div><p id="nx" style="margin:8px auto 0"></p>
+<div class="ctl org"><button data-c="prev" aria-label="Nivel anterior">◀</button><button data-c="-1">−1 min</button><button class="main" data-c="run" id="pause"></button><button data-c="1">+1 min</button><button data-c="next" aria-label="Nivel siguiente">▶</button></div>
+<div class="facts" id="st"></div></div></section>
+<section class="band"><div class="in"><h2>Subida de ciegas</h2><ol class="rail" id="rail"></ol></div></section>
+<section class="band" id="podb" hidden><div class="in"><div id="pod"></div><ul id="cash"></ul></div></section>
+<section class="band"><div class="in"><h2 id="th"></h2><table class="rank"><thead><tr><th>Puesto</th><th>Jugador</th><th>Mesa</th><th id="fh"></th></tr></thead><tbody id="rank"></tbody></table></div></section>
+<section class="band"><div class="in cols"><div><h2>Premios</h2><div id="lprz"></div><p class="mut" id="pzn" style="margin-top:12px"></p></div><div><h2>Qué ha pasado</h2><ul id="log"></ul></div></div></section>
+<div class="acts" style="justify-content:center;padding:0 16px 20px"><button id="full">Reloj a pantalla completa</button><button id="snd"></button></div></div>
+<div id="v-mesas"><section class="band"><div class="in"><h2 id="mh"></h2><p id="mp"></p><p class="mut org" id="mo" style="margin-top:6px"></p><div class="tabs" id="tables"></div><div class="acts" id="mb"><button id="tcall">Pedir tiempo (30 s)</button><button class="org" data-act="draw" id="redraw">Sortear todo de nuevo</button></div></div></section></div>
+<div id="v-sobres"><section class="band" id="pendb"><div class="in"><h2>Por abrir</h2><ul id="pend"></ul><p class="mut" style="margin-top:12px"><small>Cada uno abre el suyo desde el móvil con el que se apuntó, cuando quiera. Si no puede, se lo abre un organizador.</small></p></div></section>
+<section class="band"><div class="in"><h2 id="eh"></h2><div class="envs" id="envs"></div><div class="left" id="left"></div></div></section>
+<section class="band"><div class="in"><h2>Quién lleva más en sobres</h2><ul id="hunt"></ul></div></section></div></main>
+
+<main id="v-mando" hidden><section class="band"><div class="in"><p class="mut" style="margin-bottom:10px">Solo para los dos organizadores.</p><h2>Ahora toca</h2><div class="now" id="now2"></div><p class="mut" id="ms" style="margin-top:14px"></p><div class="acts"><button id="undo">Deshacer lo último</button><button id="pactb">Cerrar con pacto</button></div></div></section>
+<section class="band" id="payb"><div class="in"><h2>Pagar a cada uno</h2><ul id="payout"></ul></div></section>
+<section class="band" id="plb"><div class="in"><h2>Jugadores en la mesa</h2><p class="mut" style="margin-bottom:16px" id="qp"></p><div class="pl" id="pl"></div></div></section>
+<section class="band"><div class="in"><h2>Inscritos y pagos</h2><p class="mut" id="ph"></p><form id="add" class="addf"><label for="an" class="mut">Apuntar a alguien a mano</label><div><input id="an" type="text" maxlength="14" autocomplete="off" placeholder="Nombre"><button>Apuntar</button></div></form><ul id="pays"></ul></div></section>
+<section class="band" id="ens"><div class="in demo"><p class="mut">Ensayo:</p><button data-demo="fill">Apuntar jugadores de prueba</button><button data-demo="zero">Reiniciar a cero</button></div></section></main>
+<footer>El dinero no pasa por esta web: la entrada se paga por Bizum.<br><button id="acc" style="margin-top:12px"></button></footer>
+<div id="off" class="msg" role="status" hidden></div>
+<div id="toast" role="status"></div>
+
+<dialog id="log-in" aria-labelledby="lt"><h2 id="lt">Organizadores</h2><form id="lf"><label for="le">Correo</label><input id="le" type="email" autocomplete="username" required><label for="lp">Contraseña</label><input id="lp" type="password" autocomplete="current-password" required><button class="main">Entrar</button><div class="msg" id="lm" role="status"></div></form><button data-x="log-in" style="margin-top:14px">Cancelar</button></dialog>
+<dialog id="sheet" aria-labelledby="sn"><h2 id="sn"></h2>
+<div id="shr"><h3 style="margin-bottom:4px">Se ha quedado a cero</h3><div class="acts" style="margin-top:10px"><button class="main" id="rebuy"></button><button id="home">Se va, sin recompra</button></div></div>
+<div id="shk"><h3>¿Quién lo elimina?</h3><p class="mut"><small>Si empatan dos, marca a los dos. Si caen dos en la misma mano, apunta primero al que tenía menos fichas.</small></p><div class="pick" id="by"></div><div class="acts"><button class="main" id="kill">✓ Confirmar eliminación</button></div></div>
+<label for="stack">Fichas, si hacéis recuento</label><div class="two"><input id="stack" type="number" min="0" step="100" inputmode="numeric"><button id="savest">Guardar</button></div><button id="cx">Cancelar</button></dialog>
+<dialog id="tdl" aria-labelledby="tt"><h2 id="tt"></h2><div id="tin"></div><button data-x="tdl" style="margin-top:14px">Volver</button></dialog>
+<dialog id="pdl" aria-labelledby="pt"><h2 id="pt">Cerrar con pacto</h2><p id="pi"></p><div id="pf" style="margin:16px 0"></div><p id="pr" style="font-weight:600"></p><div class="acts"><button class="main" id="pok">✓ Confirmar pacto</button><button data-x="pdl">Cancelar</button></div></dialog>
+<dialog id="clk" aria-labelledby="ct"><h2 id="ct">Tiempo pedido</h2><div class="n" id="cn">30</div><p id="cp" style="margin:0 auto 18px"></p><button class="go" data-x="clk">Ya ha decidido</button></dialog>
+<dialog id="env" aria-labelledby="et"><h2 id="et"></h2><p id="es" style="margin:auto"></p><div class="envs" id="choose" style="margin:20px 0"></div><button class="big" id="bigenv" tabindex="-1" aria-hidden="true"><i></i><b id="amt"></b></button><p id="ew" style="margin:0 auto 14px;font-weight:600" role="status"></p><button class="go" id="ec"></button></dialog>
+
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>

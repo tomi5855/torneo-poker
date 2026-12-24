@@ -1,0 +1,1 @@
+{"name":"torneo-poker","private":true,"type":"module","scripts":{"local":"node pruebas/servidor.js","test":"node pruebas/torneo.test.js"},"devDependencies":{"@electric-sql/pglite":"^0.6.4","@supabase/supabase-js":"^2.121.0"}}
