@@ -80,3 +80,4 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-size:20p
 .ej{margin:10px 0}.ej td{padding:7px 4px;color:var(--ink)}.ej td:nth-child(2){color:var(--mut);font-size:14px}.hands td:first-child{width:1.8em;color:var(--mut)}.hands small{display:block}.hands td:last-child{white-space:nowrap;font-weight:600}
 #pays .row{flex-wrap:wrap}#pays .row>:first-child{flex:1 1 110px}
 @media(max-width:600px){nav button{padding:8px 11px;font-size:15px}}
+#fs{margin-left:auto}@media(max-width:600px){#fs{display:none}}

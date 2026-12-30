@@ -174,6 +174,9 @@ $('rebuy').onclick=()=>{if(!vale())return;const p=S.P[sel];mark(`recompra de ${p
 $('ec').onclick=()=>$('env').close();
 $('tcall').onclick=()=>{let k=30;clearInterval(callT);const show=()=>{$('cn').textContent=k;$('cp').textContent=k?'Si se acaba, pasa o tira las cartas.':'Se acabó: pasa si no hay apuesta; si la hay, tira las cartas.'};show();$('clk').showModal();callT=setInterval(()=>{k--;show();if(k===10)beep(1);if(k<=0){clearInterval(callT);beep(3)}},1000)};$('clk').onclose=()=>clearInterval(callT);
 $('undo').onclick=()=>{if(!busy())pide('deshacer').then(d=>toast(`Deshecho: ${d.hecho}.`+(S.P.length&&!S.run&&!isDone()?' El reloj está en pausa.':'')),z=>toast(z.message))};
+// Toda la web a pantalla completa, para el monitor: se puede cambiar de pestaña y ver el sorteo sin salir.
+$('fs').hidden=!document.fullscreenEnabled;$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Este navegador no deja. Prueba con Ctrl + Cmd + F.'));
+document.addEventListener('fullscreenchange',()=>$('fs').textContent=document.fullscreenElement?'Salir':'Pantalla completa');
 $('full').onclick=async()=>{try{await $('tv').requestFullscreen()}catch{scrollTo({top:0,behavior:'smooth'})}};
 // Acceso de los organizadores: cuentas creadas a mano en Supabase.
 $('acc').onclick=async()=>{if(!org)return $('log-in').showModal();await sb.auth.signOut();ver=-1;leer()};
@@ -187,4 +190,4 @@ secrets();render();view(location.hash.slice(1));leer();
 if(sb)sb.channel('torneo').on('postgres_changes',{event:'UPDATE',schema:'public',table:'torneo'},()=>leer()).subscribe();
 setInterval(()=>{if(!document.hidden)leer()},CONFIG.cada||15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)leer()});addEventListener('online',leer);
 // La pantalla del organizador, o la que enseñe el reloj a pantalla completa, no se apaga durante la partida.
-let luz=null;setInterval(async()=>{if(luz||!navigator.wakeLock||document.hidden||!S.run||!(org||document.fullscreenElement))return;try{luz=await navigator.wakeLock.request('screen');luz.addEventListener('release',()=>luz=null)}catch{}},5000);
+let luz=null;setInterval(async()=>{if(luz||!navigator.wakeLock||document.hidden||!(document.fullscreenElement||org&&S.run))return;try{luz=await navigator.wakeLock.request('screen');luz.addEventListener('release',()=>luz=null)}catch{}},5000);
