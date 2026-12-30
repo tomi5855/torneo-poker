@@ -23,6 +23,7 @@ Para ver a la vez a un jugador, abre también http://127.0.0.1:4173 (el navegado
 |---|---|
 | `web/index.html`, `web/estilos.css` | Textos, estructura y aspecto |
 | `web/app.js` | Pantallas, reglas del torneo y conexión con los datos |
+| `web/reglas.js` | Textos de las reglas y qué mano gana |
 | `web/config.js` | Dirección y clave pública de Supabase |
 | `web/supabase.js` | Librería oficial de Supabase, sin tocar |
 | `supabase/esquema.sql` | Tablas, permisos y funciones del servidor |
