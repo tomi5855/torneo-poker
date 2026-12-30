@@ -8,7 +8,7 @@ const dur=i=>i===0?1500:900;
 const lname=i=>LV[i]?'Nivel '+(i<BRK?i+1:i):'Descanso',hour=i=>{const m=19*60+15+i*15+(i?10:0);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')},bl=i=>LV[i]?f(LV[i][0])+' / '+f(LV[i][1]):'15 minutos';
 const CH=[['100',10,'Blanca'],['500',6,'Roja'],['1.000',6,'Azul'],['5.000',2,'Negra']];
 // Cuentas: de todo lo recaudado se quitan los gastos y los sobres; lo demás va a premios.
-const GASTOS=100,EUR=40,MIN1=400; // MIN1: lo mínimo para el primero
+const GASTOS=150,EUR=40,MIN1=400; // MIN1: lo mínimo para el primero
 const prizes=(n,bolsa)=>{if(!sc)return[];const p=sc.premios.find(x=>n<=x[0])[1],r=p.map(x=>Math.round(bolsa*x/1000)*10);r[0]=bolsa-sum(r.slice(1));
 if(r[0]<MIN1){const q=Math.max(0,bolsa-MIN1),t=sum(p.slice(1));for(let i=2;i<p.length;i++)r[i]=Math.round(q*p[i]/t/10)*10;r[0]=bolsa-q;r[1]=q-sum(r.slice(2))}return r.sort((a,b)=>b-a)};
 // Sobres: la mitad de 1 € (menos cuatro, que son partidas de bolos), uno de 80, dos de 25 y el resto de 5. Igual que privado.importes en el servidor.

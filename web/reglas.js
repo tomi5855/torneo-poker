@@ -79,7 +79,7 @@ window.REGLAS = {
       ['Si luego te eliminan', 'Lo de tus sobres sigue siendo tuyo.']
     ]],
     ['Final, pactos y cobro', [
-      ['Premios', 'De todo lo recaudado se quitan 100 € de gastos (maletín de fichas y comida) y los sobres. Lo demás va a premios. Cobran tres; si se recaudan 1.120 € o más, cuatro. Salen en En directo y quedan fijos al acabar el descanso.'],
+      ['Premios', 'De todo lo recaudado se quitan 150 € de gastos (maletín de fichas y comida) y los sobres. Lo demás va a premios. Cobran tres; si se recaudan 1.120 € o más, cuatro. Salen en En directo y quedan fijos al acabar el descanso.'],
       ['Pactos', 'Solo si están de acuerdo todos los que quedan, sin presionar a nadie. Entran sus premios y los sobres sin abrir. Antes se abren los que estén pendientes. Una vez confirmado en la web, no hay vuelta atrás.'],
       ['Cobro', 'Premios y sobres se pagan por Bizum al terminar. La web enseña lo que se lleva cada uno.']
     ]],
