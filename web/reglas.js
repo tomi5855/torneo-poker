@@ -7,6 +7,7 @@ window.REGLAS = {
     ['Lo que dices en tu turno vale', 'Y las fichas se ponen de una vez, no a trozos.'],
     ['Solo ganas hasta lo que has puesto', 'Con 5.000 fichas no puedes ganarle 20.000 a nadie. Lo que sobra se juega aparte.'],
     ['Mandan las cartas, no lo que se diga', 'Las cartas se enseñan boca arriba y la mesa mira quién gana.'],
+    ['Mira tus dos cartas antes de apostar', 'Si falta, sobra o se ha visto una y nadie ha hablado todavía, se reparte otra vez.'],
     ['Nadie recoge el bote hasta que esté claro', 'Se puede reclamar hasta que se reparte la mano siguiente. Después, ya no.'],
     ['El sobre es de quien se lleva sus últimas fichas', 'No siempre es quien gana el bote grande. Abajo hay un ejemplo.'],
     ['Si hay lío, manos quietas', 'Nadie toca cartas ni fichas y se llama a un organizador. Lo que decida vale.']
@@ -26,7 +27,6 @@ window.REGLAS = {
     ['Antes de empezar', [
       ['Modalidad', 'Texas Hold’em sin límite. Todos empiezan con 20.000 fichas.'],
       ['Tu plaza', 'Es tuya cuando se acepta tu Bizum de 40 €. Sin pagar no entras en el sorteo.'],
-      ['Si no puedes venir', 'Se devuelve hasta el día antes. El mismo día ya no: tus 40 € se quedan en el torneo, 30 € para premios y 10 € para sobres.'],
       ['Si llegas tarde', 'Puedes entrar hasta que se cierren las recompras, con tus 20.000 fichas. Hasta que llegues no tienes sitio ni pagas ciegas.'],
       ['Sitios', 'Mesa y sitio salen por sorteo en esta web, delante de todos. No se cambian.'],
       ['Quién reparte', 'Empieza el sitio 1. Reparte cada uno en su turno y pasa al siguiente que siga jugando, en el sentido del reloj.']
@@ -46,10 +46,21 @@ window.REGLAS = {
       ['Ir con todo por menos de una subida', 'Se puede. Pero quien ya había hablado solo puede igualar o retirarse, no volver a subir.'],
       ['Todo dentro', 'Dilo en voz alta y empuja las fichas. Se cuentan antes de que el otro decida, si lo pide.']
     ]],
+    ['Errores al barajar y repartir', [
+      ['La regla general', 'Si nadie ha hablado todavía, se recogen todas las cartas, se baraja y se reparte otra vez. Reparte el mismo y las ciegas no cambian. Hablar es igualar, subir o retirarse; poner las ciegas no cuenta.'],
+      ['Se ve una carta al barajar o cortar', 'Se baraja otra vez.'],
+      ['Se ve una carta al repartir', 'Se reparte otra vez, sea de quien sea y aunque alguien tuviera buenas cartas. Si ya había hablado alguien, la mano sigue y esa carta se queda como está.'],
+      ['Enseñas tú una carta tuya', 'Es cosa tuya: la mano sigue y juegas con ella.'],
+      ['Te falta o te sobra una carta', 'Si nadie ha hablado, se reparte otra vez. Si ya ha hablado alguien, tu mano no vale: quedas fuera de ella y lo que hayas puesto se queda en el bote. Los demás siguen.'],
+      ['Se han saltado a alguien o reparte quien no toca', 'Si nadie ha hablado, se reparte otra vez, bien. Si ya ha hablado alguien, la mano sigue, y en la siguiente se vuelve al orden correcto.'],
+      ['Salen cuatro cartas en vez de tres', 'Se ponen las cuatro boca abajo, se mezclan y se quita una al azar. Las otras tres son las buenas.'],
+      ['Se saca una carta de la mesa antes de tiempo', 'Si faltaba alguien por hablar, esa carta vuelve a la baraja. Se termina de apostar, se baraja lo que queda y se saca otra vez. Las cartas anteriores de la mesa no cambian.'],
+      ['Se olvida quemar una carta', 'Quemar es apartar una boca abajo antes de sacar las de la mesa. Si se olvida, valen las que han salido.'],
+      ['Hay una carta boca arriba en la baraja', 'Se aparta y se usa la siguiente.'],
+      ['Hay una carta repetida o la baraja está mal', 'La mano se anula. Cada uno recupera lo que había puesto y se cambia de baraja. Si la mano ya había terminado, vale.']
+    ]],
     ['Cartas', [
-      ['Mal repartidas', 'Si se ve una carta al repartir, o faltan o sobran, se reparte otra vez. Si ya ha apostado alguien, aparte de las ciegas, la mano sigue y decide un organizador.'],
       ['Protege tus cartas', 'Si se mezclan con las descartadas, quedan fuera de la mano.'],
-      ['Una carta de la mesa antes de tiempo', 'Si se saca sin que hayan hablado todos, se para y decide un organizador.'],
       ['Una mano, un jugador', 'No se enseñan cartas ni se comenta la mano mientras se juega. Quien está en la mano, sin móvil, salvo un organizador que esté apuntando algo.']
     ]],
     ['En la mesa', [
