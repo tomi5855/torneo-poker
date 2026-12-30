@@ -7,7 +7,7 @@ window.REGLAS = {
     ['Lo que dices en tu turno vale', 'Y las fichas se ponen de una vez, no a trozos.'],
     ['Solo ganas hasta lo que has puesto', 'Con 5.000 fichas no puedes ganarle 20.000 a nadie. Lo que sobra se juega aparte.'],
     ['Mandan las cartas, no lo que se diga', 'Las cartas se enseñan boca arriba y la mesa mira quién gana.'],
-    ['Mira tus dos cartas antes de apostar', 'Si falta, sobra o se ha visto una y nadie ha hablado todavía, se reparte otra vez.'],
+    ['Mira tus dos cartas antes de apostar', 'Si te falta o te sobra una y nadie ha hablado todavía, se reparte otra vez.'],
     ['Nadie recoge el bote hasta que esté claro', 'Se puede reclamar hasta que se reparte la mano siguiente. Después, ya no.'],
     ['El sobre es de quien se lleva sus últimas fichas', 'No siempre es quien gana el bote grande. Abajo hay un ejemplo.'],
     ['Si hay lío, manos quietas', 'Nadie toca cartas ni fichas y se llama a un organizador. Lo que decida vale.']
@@ -47,9 +47,9 @@ window.REGLAS = {
       ['Todo dentro', 'Dilo en voz alta y empuja las fichas. Se cuentan antes de que el otro decida, si lo pide.']
     ]],
     ['Errores al barajar y repartir', [
-      ['La regla general', 'Si nadie ha hablado todavía, se recogen todas las cartas, se baraja y se reparte otra vez. Reparte el mismo y las ciegas no cambian. Hablar es igualar, subir o retirarse; poner las ciegas no cuenta.'],
+      ['Cuándo se reparte otra vez', 'Si faltan o sobran cartas, se han saltado a alguien o reparte quien no toca, y nadie ha hablado todavía: se recogen todas las cartas, se baraja y se reparte otra vez. Reparte quien tocaba y las ciegas no cambian. Hablar es igualar, subir o retirarse; poner las ciegas no cuenta.'],
       ['Se ve una carta al barajar o cortar', 'Se baraja otra vez.'],
-      ['Se ve una carta al repartir', 'Se reparte otra vez, sea de quien sea y aunque alguien tuviera buenas cartas. Si ya había hablado alguien, la mano sigue y esa carta se queda como está.'],
+      ['Se ve una carta al repartir', 'No se reparte otra vez. Se enseña a todos, se quema y ese jugador recibe la siguiente carta de la baraja. Se sigue repartiendo igual, sea la carta que sea: todos tienen la misma información.'],
       ['Enseñas tú una carta tuya', 'Es cosa tuya: la mano sigue y juegas con ella.'],
       ['Te falta o te sobra una carta', 'Si nadie ha hablado, se reparte otra vez. Si ya ha hablado alguien, tu mano no vale: quedas fuera de ella y lo que hayas puesto se queda en el bote. Los demás siguen.'],
       ['Se han saltado a alguien o reparte quien no toca', 'Si nadie ha hablado, se reparte otra vez, bien. Si ya ha hablado alguien, la mano sigue, y en la siguiente se vuelve al orden correcto.'],
