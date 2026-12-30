@@ -33,12 +33,12 @@ window.REGLAS = {
     ]],
     ['Recompras', [
       ['Cuándo', 'Solo al quedarte a cero y dos veces como mucho. Tú eliges: 20 € por 10.000 fichas, 30 € por 15.000 o 40 € por 20.000. Vuelves a tu mismo sitio en la mano siguiente a que llegue tu Bizum.'],
-      ['Hasta cuándo', 'Hasta que el reloj llega al descanso, sobre las 20:15. Si tu mano había empezado antes, todavía puedes recomprar al acabarla. Una mano empieza al darse la primera carta.'],
+      ['Hasta cuándo', 'Hasta que el reloj llega al descanso, sobre las 20:25. Si tu mano había empezado antes, todavía puedes recomprar al acabarla. Una mano empieza al darse la primera carta.'],
       ['Si no recompras', 'Quedas fuera. En esta parte nadie abre sobre: el dinero de las recompras va a premios.'],
       ['Después del descanso', 'Quien se queda a cero está eliminado.']
     ]],
     ['Apostar', [
-      ['Ciegas', 'Las ponen los dos siguientes a quien reparte. Si suben con una mano en juego, cuentan desde la siguiente.'],
+      ['Ciegas', 'Las ponen los dos siguientes a quien reparte. El primer nivel dura 25 minutos y los demás, 15. Si suben con una mano en juego, cuentan desde la siguiente.'],
       ['Cuando quedan dos', 'Quien reparte pone la ciega pequeña. Habla primero antes de las tres primeras cartas y segundo a partir de ahí.'],
       ['Subida mínima', 'Lo mismo que la última subida. Si la ciega es 200 y alguien sube a 600, ha subido 400: la siguiente subida es a 1.000 como mínimo.'],
       ['Una sola ficha', 'Si hay que igualar y pones una ficha más grande sin decir nada, estás igualando, no subiendo. Para subir, dilo antes.'],

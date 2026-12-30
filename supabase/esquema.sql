@@ -222,7 +222,7 @@ begin
   if h.que like 'reloj%' or not (e->>'run')::boolean then
     -- Se vuelve al reloj de entonces, en pausa.
     if (n->>'run')::boolean then
-      n := n || jsonb_build_object('run', false, 'sec', greatest(0, least(900,
+      n := n || jsonb_build_object('run', false, 'sec', greatest(0, least(1500,
         ceil(((n->>'end')::bigint - extract(epoch from h.creado) * 1000) / 1000)::int)));
     end if;
   else

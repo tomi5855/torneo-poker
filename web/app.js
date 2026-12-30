@@ -3,7 +3,9 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const key=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),sum=a=>a.reduce((x,y)=>x+y,0);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const LV=[[100,200],[200,400],[300,600],[400,800],0,[500,1000],[1000,2000],[1500,3000],[2000,4000],[3000,6000],[4000,8000],[5000,10000],[8000,16000],[10000,20000],[15000,30000],[20000,40000]],BRK=4;
-const lname=i=>LV[i]?'Nivel '+(i<BRK?i+1:i):'Descanso',hour=i=>{const m=19*60+15+i*15;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')},bl=i=>LV[i]?f(LV[i][0])+' / '+f(LV[i][1]):'Se retiran las fichas de 100';
+// El nivel 1 dura 25 minutos, para que dé tiempo a una vuelta entera; el resto, 15.
+const dur=i=>i===0?1500:900;
+const lname=i=>LV[i]?'Nivel '+(i<BRK?i+1:i):'Descanso',hour=i=>{const m=19*60+15+i*15+(i?10:0);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')},bl=i=>LV[i]?f(LV[i][0])+' / '+f(LV[i][1]):'Se retiran las fichas de 100';
 const CH=[['100',10,'Blanca'],['500',6,'Roja'],['1.000',6,'Azul'],['5.000',2,'Negra']];
 // Cuentas: de todo lo recaudado se quitan los gastos y los sobres; lo demás va a premios.
 const GASTOS=100,EUR=40,MIN1=400; // MIN1: lo mínimo para el primero
@@ -22,7 +24,7 @@ let S=zero(),sc=null,sel=null,kills=[],vic=null,shown=99,drawT=0,spin=null,org=f
 // ───── Datos: el servidor manda. Cada acción llama a mark, cambia S y se guarda sola al terminar. ─────
 const sb=CONFIG.url?supabase.createClient(CONFIG.url,CONFIG.clave):null;
 let ver=-1,buena=JSON.stringify(S),dif=0,ult=null,enviando=false,sucio=false,que='',visto=0;
-const ahora=()=>Date.now()+dif,rest=()=>S.run?Math.max(0,Math.min(900,Math.ceil((S.end-ahora())/1000))):S.sec;
+const ahora=()=>Date.now()+dif,rest=()=>S.run?Math.max(0,Math.min(dur(S.lv),Math.ceil((S.end-ahora())/1000))):S.P.length?S.sec:dur(0);
 const mias=()=>{try{return JSON.parse(localStorage.getItem('poker-llaves'))||{}}catch{return{}}},mio=n=>!!mias()[key(n)];
 const rpc=async(fn,a)=>{if(!sb)throw Error('Falta conectar la base de datos.');const t0=Date.now();let x;try{x=await sb.rpc(fn,a)}catch{x={error:{message:'Failed to fetch'}}}
 if(x.error)throw Error(/fetch|network|load failed/i.test(x.error.message)?'Sin conexión. Prueba otra vez.':x.error.message);dif=x.data.ahora-(t0+Date.now())/2;return x.data};
@@ -62,7 +64,7 @@ if(!sc){$('lockp').innerHTML=lock([600,250,200,100].map((v,i)=>`<div class="pr">
 $('lockp').innerHTML=`<label for="ent"><b id="en"></b> entradas, contando recompras de 40 €</label><input id="ent" type="range" min="18" max="50" value="${Math.max(18,S.pre.length)}"><div id="prz"></div>`;
 const go=()=>{const n=+$('ent').value,k=Math.min(n,Math.max(18,S.pre.length)),b=n*EUR-GASTOS-sum(envelopes(k-1));$('en').textContent=n;$('prz').innerHTML=bars(prizes(n,b))+`<p class="mut" style="margin-top:12px">${eur(b)} en premios, ya quitados ${eur(GASTOS)} de gastos (maletín de fichas y comida) y los sobres. La cifra exacta sale al cerrar las recompras.</p>`;$('lockb').innerHTML=`<div class="left" style="margin:0">${groups(envelopes(k-1))}</div><p class="mut" style="margin-top:12px">Con ${n} entradas y ${k} jugadores al cerrar las recompras.</p>`};$('ent').oninput=go;go()};
 
-const clock=()=>{const q=rest(),m=Math.floor(q/60),s=String(q%60).padStart(2,'0');$('tm').textContent=m+':'+s;$('lvb').style.width=(1-q/900)*100+'%';$('ms').textContent=S.P.length?`Reloj: ${m}:${s} · ${lname(S.lv)} · ${bl(S.lv)}`:'El reloj se activa al sortear las mesas.'};
+const clock=()=>{const q=rest(),m=Math.floor(q/60),s=String(q%60).padStart(2,'0');$('tm').textContent=m+':'+s;$('lvb').style.width=(1-q/dur(S.lv))*100+'%';$('ms').textContent=S.P.length?`Reloj: ${m}:${s} · ${lname(S.lv)} · ${bl(S.lv)}`:'El reloj se activa al sortear las mesas.'};
 const small=(not)=>{const A=alive();return tablesOf(A).filter(t=>t!==not).sort((a,b)=>A.filter(p=>p.t===a).length-A.filter(p=>p.t===b).length)[0]};
 const seatIn=t=>{const u=alive().filter(p=>p.t===t).map(p=>p.s),fr=[1,2,3,4,5,6,7,8,9].filter(x=>!u.includes(x));return fr.length?shuf(fr)[0]:Math.max(...u)+1};
 // Qué toca hacer ahora. Devuelve texto y botones.
@@ -79,7 +81,7 @@ if(k>T.length)return[`Sois ${A.length}: hace falta abrir otra mesa.`,(T[0]===9?'
 if(k===1&&T[0]!==9&&(T.length>1||S.closed))return[`Quedan ${A.length}: toca la mesa final.`,btn('Sortear la mesa final','draw')];
 if(k<T.length)return[`Quedan ${A.length}: cabéis en ${k} mesas.`,btn(`Cerrar la ${tl(lit)} y repartirla`,'shut',`data-t="${lit}"`)+`<button data-act="draw">Sortear todo</button>`];
 if(mx-mn>1)return[`La ${tl(big)} tiene ${mx} y la ${tl(lit)}, ${mn}.`,btn(`Sacar a uno de la ${tl(big)}`,'pull',`data-t="${big}" data-to="${lit}"`)];
-if(!S.run)return[S.lv===0&&S.sec===900?'Mesas listas. Pon el reloj en marcha al repartir.':'El reloj está en pausa.',btn('Poner en marcha','run')];
+if(!S.run)return[S.lv===0&&S.sec===dur(0)?'Mesas listas. Pon el reloj en marcha al repartir.':'El reloj está en pausa.',btn('Poner en marcha','run')];
 if(!S.closed)return['Recompras abiertas hasta que acabe el nivel 4. Si alguien se queda a cero, toca su nombre en la mesa.',btn('Ver las mesas','mesas')];
 if(S.lv===BRK)return['Descanso. Cambiad las fichas de 100. Si la última mano acaba en recompra, todavía se puede apuntar.',btn('Ver los sobres','sobres')];
 return['Cuando alguien caiga, toca su nombre en la mesa y di quién lo elimina.',btn('Ver las mesas','mesas')]};
@@ -99,7 +101,7 @@ $('pays').innerHTML=S.pre.map((p,i)=>[p,i]).sort((a,b)=>a[0].paid-b[0].paid).map
 $('stage').innerHTML=STG.map((x,i)=>`<li class="${i<z?'past':i===z?'cur':''}">${x}</li>`).join('');
 const n=need();$('now1').innerHTML=$('now2').innerHTML=`<p>${esc(n[0])}</p><div>${n[1]}</div>`;
 $('lv').textContent=done?'Torneo terminado':!on?'Aún no ha empezado':lname(S.lv)+(S.run?'':' · en pausa');$('tm').disabled=!org||!on||done;$('tm').classList.toggle('off',on&&!S.run&&!done);$('bl').textContent=bl(S.lv);$('nx').textContent=S.lv<LV.length-1?`Después: ${bl(S.lv+1)}`:'Último nivel';$('nx2').textContent=on&&!done&&!S.closed?`Recompras hasta las ${hreal(BRK)}, si el reloj no se para.`:'';horas();
-$('pause').textContent=S.run?'❚❚ Pausar':'► Reanudar';if(on&&S.lv===0&&S.sec===900&&!S.run)$('pause').textContent='► Empezar';document.querySelectorAll('[data-c]').forEach(b=>b.disabled=!on||done||b.dataset.c==='next'&&S.lv===LV.length-1||b.dataset.c==='prev'&&(!S.lv||S.closed&&S.lv<=BRK));clock();
+$('pause').textContent=S.run?'❚❚ Pausar':'► Reanudar';if(on&&S.lv===0&&S.sec===dur(0)&&!S.run)$('pause').textContent='► Empezar';document.querySelectorAll('[data-c]').forEach(b=>b.disabled=!on||done||b.dataset.c==='next'&&S.lv===LV.length-1||b.dataset.c==='prev'&&(!S.lv||S.closed&&S.lv<=BRK));clock();
 $('rail').innerHTML=LV.map((l,i)=>`<li class="${on&&i<S.lv?'past':on&&i===S.lv?'cur':''}"><small>${lname(i)}</small><b>${l?f(l[0]):'Cena'}</b><span>${l?f(l[1]):'15 min'}</span></li>`).join('');
 {const c=$('rail').querySelector('.cur');if(c)$('rail').scrollLeft=Math.max(0,c.offsetLeft-$('rail').offsetLeft-110)}
 $('st').innerHTML=(on?[[A.length+' de '+S.P.length,'siguen vivos'],[f(Math.round((total()-novs()*EUR)*FE/A.length)),'fichas de media'],[eur(bolsa()),'en premios'],[eur(S.closed?sum(cE):enSobres()),S.closed?'en sobres cerrados':'para sobres']]:[[S.pre.length,'apuntados'],[paid,'pagados']]).map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
@@ -123,7 +125,7 @@ $('pl').innerHTML=A.map(p=>`<button data-p="${S.P.indexOf(p)}" ${busy()?'disable
 const V=['inicio','directo','mesas','sobres','reglas','mando'],LIVE=['directo','mesas','sobres'];
 const view=v=>{if(!V.includes(v)||v==='mando'&&!org)v='inicio';const l=LIVE.includes(v);$('v-inicio').hidden=v!=='inicio';$('v-mando').hidden=v!=='mando';$('v-reglas').hidden=v!=='reglas';$('live').hidden=!l;LIVE.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav [data-v],.subs button').forEach(b=>b.dataset.v===v||l&&b.dataset.v==='directo'&&b.closest('nav')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))};
 const goTo=v=>{location.hash=v;view(v);scrollTo(0,0)};addEventListener('hashchange',()=>{view(location.hash.slice(1));scrollTo(0,0)});
-const draw=()=>{if(busy())return;mark('sorteo');if(!S.P.length){S.P=aqui().map(p=>np(p.n));S.ent=S.P.length+novs()}
+const draw=()=>{if(busy())return;mark('sorteo');if(!S.P.length){S.P=aqui().map(p=>np(p.n));S.ent=S.P.length+novs();S.sec=dur(0)}
 const a=shuf(alive()),k=cuantas(a.length),fin=k===1&&(S.closed||S.P.length<=9);a.forEach((p,i)=>Object.assign(p,{t:fin?9:i%k+1,s:Math.floor(i/k)+1,o:i}));S.first=true;say(fin?'Sorteo de la mesa final':`Sorteo de ${a.length} jugadores en ${k===1?'1 mesa':k+' mesas'}`);S.dr=visto=Math.round(ahora());animar()};
 const animar=()=>{const n=alive().length;shown=0;if(!document.querySelector('dialog[open]'))goTo('mesas');render();clearInterval(drawT);drawT=setInterval(()=>{shown++;if(shown>=n){clearInterval(drawT);shown=99;beep(2);render()}else mesas()},650)};
 const place=(p,t)=>{const u=alive().filter(x=>x.t===t).length;p.s=u?seatIn(t):1;p.t=t};
@@ -138,7 +140,7 @@ const enter=n=>{const p=np(n),t=small(0);S.P.push(p);p.pos=1;place(p,t);p.pos=0;
 const parar=()=>{S.sec=rest();S.run=false};
 const run=()=>{if(!org||!S.P.length||isDone()||busy())return;mark('reloj');if(S.run)parar();else{S.end=Math.round(ahora()+S.sec*1000);S.run=true}toast(S.run?'Reloj en marcha':'Reloj en pausa');render()};
 const pon=s=>{S.sec=s;S.end=Math.round(ahora()+s*1000)};
-const lev=d=>{mark('reloj');S.lv+=d;pon(900);render()};
+const lev=d=>{mark('reloj');S.lv+=d;pon(dur(S.lv));render()};
 const nameOk=n=>!n?'Escribe un nombre.':S.pre.some(p=>key(p.n)===key(n))?'Ya hay alguien con ese nombre. Añade la inicial del apellido.':S.pre.length>=30?'Ya no quedan plazas.':'';
 const clean=i=>$(i).value.trim().replace(/\s+/g,' ');
 $('join').onsubmit=async e=>{e.preventDefault();const n=clean('name'),fm=e.target,m=t=>$('jm').textContent=t,x=nameOk(n);if(x)return m(x);if(S.closed)return m('Las inscripciones ya están cerradas.');if(!$('ok').checked)return m('Falta aceptar las reglas.');
@@ -161,7 +163,7 @@ if(d.dev){const p=S.pre[d.dev];if(confirm(`¿Le has devuelto los 40 € a ${p.n}
 if(d.del){const p=S.pre.splice(d.del,1)[0];mark(`borrar a ${p.n}`);toast(`${p.n}, borrado de la lista.`);render()}
 if(d.out){mark(`cobro de ${S.P[d.out].name}`);S.P[d.out].paid=!S.P[d.out].paid;render()}
 if(d.demo&&org&&!busy()){if(d.demo==='fill'){mark('jugadores de prueba');NM.filter(n=>!nameOk(n)).slice(0,22).forEach(n=>S.pre.push({n,paid:true,x:1}));render()}else if(confirm('Se borra la partida y los jugadores de prueba. Los inscritos de verdad se quedan. ¿Seguro?'))pide('reiniciar').then(()=>toast('A cero.'),z=>toast(z.message))}
-if(d.c){if(d.c==='run')run();else if(d.c==='prev')lev(-1);else if(d.c==='next')lev(1);else{mark('reloj');pon(Math.max(0,Math.min(900,rest()+60*d.c)));clock()}}
+if(d.c){if(d.c==='run')run();else if(d.c==='prev')lev(-1);else if(d.c==='next')lev(1);else{mark('reloj');pon(Math.max(0,Math.min(dur(S.lv),rest()+60*d.c)));clock()}}
 if(d.act){$('tdl').close();const a=d.act;if(a==='draw')draw();if(a==='run')run();if(a==='pull')pull(+d.t,+d.to);if(a==='shut')shut(+d.t);if(a==='open')abrir();if(a==='mv'&&S.P[twho]&&!S.P[twho].pos){mark('cambio de mesa');move(S.P[twho],tto);render()}if(a==='mesas'||a==='sobres')goTo(a);if(a==='pays'){goTo('mando');$('ph').scrollIntoView({block:'center'})}if(a==='cash')goTo('mando')}
 if(b.classList.contains('felt')){tcur=+d.t;tto=small(tcur);twho=null;tdlg();$('tdl').showModal()}
 else if(b.closest('#tin')&&!d.act){if(d.to)tto=+d.to;if(d.w)twho=twho===+d.w?null:+d.w;tdlg()}
