@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { base, llama, ORG } from './servidor.js';
 const falla = (p, re) => assert.rejects(p, e => (assert.match(e.message, re), true));
 const suma = a => a.reduce((x, y) => x + y, 0);
+// La mitad de 1 €, uno de 80, dos de 25 y el resto de 5.
+const reparto = n => { const u = Math.floor(n / 2), t = [80, 25, 25].slice(0, n - u); return [...t, ...Array(n - u - t.length).fill(5), ...Array(u).fill(1)]; };
 
 for (const N of [2, 5, 9, 14, 22, 30]) {
   const db = await base(), llaves = [], an = (f, a) => llama(db, f, a), org = (f, a) => llama(db, f, a, ORG);
@@ -29,15 +31,15 @@ for (const N of [2, 5, 9, 14, 22, 30]) {
   assert.equal((await an('al_dia')).estado.lv, 0);
   await db.query(`update public.torneo set estado = estado || jsonb_build_object('end', $1::bigint)`, [Date.now() - 3 * 900000 - 1000]);
   let e = (await an('al_dia')).estado; assert.equal(e.lv, 4); assert(e.closed); assert(e.end > Date.now());
-  assert.equal(e.env.length, N - 1); assert.equal(suma(e.quedan), (N + 1) * 10); assert(e.quedan.every(x => x > 0));
+  assert.equal(e.env.length, N - 1); assert.deepEqual(e.quedan, reparto(N - 1));
   assert(!JSON.stringify(e.env).includes('"a"'), 'el importe de un sobre cerrado ha salido');
   await falla(an('apuntarse', { p_nombre: 'Tarde' }), /cerradas/);
-  // Última mano: recompra en el descanso rehace los sobres
-  e = await guarda('recompra', e => { e.ent++; }); assert.equal(suma(e.quedan), (N + 2) * 10);
-  d = await org('deshacer'); assert.equal(suma(d.estado.quedan), (N + 1) * 10); assert(d.estado.run, 'deshacer no para el reloj');
+  // Última mano: una recompra en el descanso no cambia los sobres
+  e = await guarda('recompra', e => { e.ent++; }); assert.deepEqual(e.quedan, reparto(N - 1));
+  d = await org('deshacer'); assert.deepEqual(d.estado.quedan, reparto(N - 1)); assert(d.estado.run, 'deshacer no para el reloj');
   await guarda('reloj', e => { e.lv = 5; e.end = Date.now() + 900000; });
 
-  const bote = (N + 1) * 10; let abiertos = 0;
+  const bote = suma(reparto(N - 1)); let abiertos = 0;
   for (let i = N - 1; i > 0; i--) {
     await guarda('salida', e => { e.P[i].pos = i + 1; e.P[i].by = [i - 1]; });
     const libre = (await an('leer')).estado.env.findIndex(x => !x.o);

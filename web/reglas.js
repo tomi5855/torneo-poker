@@ -34,7 +34,7 @@ window.REGLAS = {
     ['Recompras', [
       ['Cuándo', 'Solo al quedarte a cero y dos veces como mucho: 40 € y 20.000 fichas. Vuelves a tu mismo sitio en la mano siguiente a que llegue tu Bizum.'],
       ['Hasta cuándo', 'Hasta que el reloj llega al descanso, sobre las 20:15. Si tu mano había empezado antes, todavía puedes recomprar al acabarla. Una mano empieza al darse la primera carta.'],
-      ['Si no recompras', 'Quedas fuera. En esta parte nadie abre sobre: ese dinero se acumula para después.'],
+      ['Si no recompras', 'Quedas fuera. En esta parte nadie abre sobre: el dinero de las recompras va a premios.'],
       ['Después del descanso', 'Quien se queda a cero está eliminado.']
     ]],
     ['Apostar', [
@@ -80,7 +80,7 @@ window.REGLAS = {
       ['Si luego te eliminan', 'Lo de tus sobres sigue siendo tuyo.']
     ]],
     ['Final, pactos y cobro', [
-      ['Premios', 'Dependen de las entradas, contando recompras. Salen en En directo y quedan fijos al acabar el descanso.'],
+      ['Premios', 'De todo lo recaudado se quitan 100 € de gastos (maletín de fichas y comida) y los sobres. Lo demás va a premios. Hasta 27 entradas, contando recompras, cobran tres; desde 28, cuatro. Salen en En directo y quedan fijos al acabar el descanso.'],
       ['Pactos', 'Solo si están de acuerdo todos los que quedan, sin presionar a nadie. Entran sus premios y los sobres sin abrir. Antes se abren los que estén pendientes. Una vez confirmado en la web, no hay vuelta atrás.'],
       ['Cobro', 'Premios y sobres se pagan por Bizum al terminar. La web enseña lo que se lleva cada uno.']
     ]],

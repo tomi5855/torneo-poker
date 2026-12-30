@@ -71,24 +71,13 @@ create or replace function privado.con_sobres(e jsonb) returns jsonb language sq
     'quedan', coalesce((select jsonb_agg(importe order by importe desc) from privado.sobres where not abierto), '[]'))
 $$;
 
--- Reparte el dinero: uno grande, uno mediano, dos buenos y el resto pequeños, en múltiplos de 5.
+-- Sobres: la mitad de 1 €, uno de 80, dos de 25 y el resto de 5. Igual que envelopes() en app.js. El bote no influye.
 create or replace function privado.importes(bote int, n int) returns int[] language plpgsql volatile set search_path = '' as $$
-declare arriba int[] := '{}'; m int; resto int; base int; extra int;
+declare unos int := n / 2; arriba int[];
 begin
   if n < 1 then return '{}'; end if;
-  if n > 5 then
-    select array_agg((round(bote * v::numeric / 5) * 5)::int order by o) into arriba
-      from privado.ajustes, jsonb_array_elements_text(valor->'sobres') with ordinality x(v, o) where clave = 'secretos';
-    if arriba is null then raise exception 'Faltan los ajustes secretos'; end if;
-  end if;
-  m := n - cardinality(arriba);
-  if cardinality(arriba) > 0 then
-    arriba[1] := arriba[1] - greatest(0, 5 * m - (bote - (select sum(x) from unnest(arriba) x)));
-  end if;
-  resto := bote - coalesce((select sum(x) from unnest(arriba) x), 0);
-  base := resto / m / 5 * 5;
-  extra := (resto - base * m) / 5;
-  return arriba || array(select base + case when i <= extra then 5 else 0 end from generate_series(1, m) i);
+  arriba := ('{80,25,25}'::int[])[1:least(3, n - unos)];
+  return arriba || array_fill(5, array[n - unos - cardinality(arriba)]) || array_fill(1, array[unos]);
 end $$;
 
 -- Cierra las recompras al llegar al descanso y crea los sobres. Mientras no se abra ninguno, los rehace si cambian las cuentas
@@ -106,7 +95,7 @@ begin
   if exists (select 1 from privado.sobres where abierto) or jsonb_typeof(e->'pact') = 'object' then return e; end if;
   select count(*) - 1 into quedan from jsonb_array_elements(e->'P') p
     where (p->>'pos')::int = 0 or jsonb_typeof(p->'by') = 'array';
-  bote := (e->>'ent')::int * 10;
+  select coalesce(sum(x), 0) into bote from unnest(privado.importes(0, quedan)) x;
   select count(*), coalesce(sum(importe), 0) into hay, suma from privado.sobres;
   if hay <> quedan or suma <> bote then
     delete from privado.sobres where true;
