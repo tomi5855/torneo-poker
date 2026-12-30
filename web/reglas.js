@@ -68,11 +68,10 @@ window.REGLAS = {
       ['Pedir tiempo', 'En las eliminaciones, si alguien tarda demasiado, cualquiera de su mesa puede pedir tiempo. Desde ahí tiene 30 segundos. Si se acaban, pasa si no hay apuesta que igualar; si la hay, tira las cartas.'],
       ['Si te levantas', 'Tus ciegas se siguen poniendo y tus cartas se tiran. Si te vas del todo, igual: tus fichas se quedan hasta que se acaben.'],
       ['Cambio de mesa', 'Si una mesa tiene dos jugadores más que otra, se mueve uno por sorteo. Acaba su mano, lleva todas sus fichas y juega la siguiente en el sitio que le salga, con la ciega que toque ahí.'],
-      ['Cierre de mesa', 'Cuando cabéis en menos mesas, se cierra una y se sortean sus sitios. Con nueve jugadores se sortea la mesa final.'],
-      ['Fichas pequeñas', 'Las de 100 se cambian en el descanso y las de 500 al llegar a las ciegas 2.000 / 4.000. Lo que no llegue a una ficha mayor se redondea a tu favor.']
+      ['Cierre de mesa', 'Cuando cabéis en menos mesas, se cierra una y se sortean sus sitios. Con nueve jugadores se sortea la mesa final.']
     ]],
     ['Eliminaciones y sobres', [
-      ['Cómo son', 'Están en esta web, no son de papel. Al cerrar las recompras se crea uno por cada eliminación que queda. Se ve qué importes quedan, pero no en qué sobre está cada uno.'],
+      ['Cómo son', 'Están en esta web, no son de papel. Al cerrar las recompras se crea uno por cada eliminación que queda. Se ve qué importes quedan, pero no en qué sobre está cada uno. Cuatro llevan una partida de bolos gratis en vez de dinero.'],
       ['Quién lo abre', 'Quien gana el último bote en el que tenía fichas el eliminado. En el ejemplo de los botes, si Ana gana el principal y Leo el aparte, Pau queda fuera y el sobre es de Leo, no de Ana.'],
       ['Si empatan', 'Si ese bote se reparte, abren un sobre y se divide a partes iguales.'],
       ['Dos eliminados en la misma mano', 'Hay un sobre por cada uno, con la misma regla. Queda por delante quien empezó la mano con más fichas. Si tenían las mismas, quien llevaba mejor mano.'],

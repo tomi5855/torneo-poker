@@ -71,13 +71,13 @@ create or replace function privado.con_sobres(e jsonb) returns jsonb language sq
     'quedan', coalesce((select jsonb_agg(importe order by importe desc) from privado.sobres where not abierto), '[]'))
 $$;
 
--- Sobres: la mitad de 1 €, uno de 80, dos de 25 y el resto de 5. Igual que envelopes() en app.js. El bote no influye.
+-- Sobres: la mitad de 1 € (menos cuatro, que son partidas de bolos y se guardan como 0), uno de 80, dos de 25 y el resto de 5. Igual que envelopes() en app.js. El bote no influye.
 create or replace function privado.importes(bote int, n int) returns int[] language plpgsql volatile set search_path = '' as $$
-declare unos int := n / 2; arriba int[];
+declare unos int := n / 2; bolos int := least(4, n / 2); arriba int[];
 begin
   if n < 1 then return '{}'; end if;
   arriba := ('{80,25,25}'::int[])[1:least(3, n - unos)];
-  return arriba || array_fill(5, array[n - unos - cardinality(arriba)]) || array_fill(1, array[unos]);
+  return arriba || array_fill(5, array[n - unos - cardinality(arriba)]) || array_fill(1, array[unos - bolos]) || array_fill(0, array[bolos]);
 end $$;
 
 -- Cierra las recompras al llegar al descanso y crea los sobres. Mientras no se abra ninguno, los rehace si cambian las cuentas
@@ -186,7 +186,8 @@ begin
   perform privado.foto('sobre de ' || quien, e);
   update privado.sobres set abierto = true where n = p_sobre;
   e := jsonb_set(e, array['P', p_victima::text, 'am'], to_jsonb(imp));
-  e := privado.apunta(e, format('%s %s un sobre de %s €', quien, case when jsonb_array_length(v->'by') > 1 then 'abren' else 'abre' end, imp));
+  e := privado.apunta(e, format('%s %s un sobre %s', quien, case when jsonb_array_length(v->'by') > 1 then 'abren' else 'abre' end,
+    case when imp = 0 then 'con una partida de bolos' else 'de ' || imp || ' €' end));
   perform privado.escribe(e);
   return public.leer() || jsonb_build_object('importe', imp);
 end $$;

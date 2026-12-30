@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { base, llama, ORG } from './servidor.js';
 const falla = (p, re) => assert.rejects(p, e => (assert.match(e.message, re), true));
 const suma = a => a.reduce((x, y) => x + y, 0);
-// La mitad de 1 €, uno de 80, dos de 25 y el resto de 5.
-const reparto = n => { const u = Math.floor(n / 2), t = [80, 25, 25].slice(0, n - u); return [...t, ...Array(n - u - t.length).fill(5), ...Array(u).fill(1)]; };
+// La mitad de 1 € (cuatro de ellos, bolos = 0), uno de 80, dos de 25 y el resto de 5.
+const reparto = n => { const u = Math.floor(n / 2), t = [80, 25, 25].slice(0, n - u); return [...t, ...Array(n - u - t.length).fill(5), ...Array(u - Math.min(4, u)).fill(1), ...Array(Math.min(4, u)).fill(0)]; };
 
 for (const N of [2, 5, 9, 14, 22, 30]) {
   const db = await base(), llaves = [], an = (f, a) => llama(db, f, a), org = (f, a) => llama(db, f, a, ORG);

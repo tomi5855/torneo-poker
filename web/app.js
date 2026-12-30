@@ -5,14 +5,16 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=crypto.getRando
 const LV=[[100,200],[200,400],[300,600],[400,800],0,[500,1000],[1000,2000],[1500,3000],[2000,4000],[3000,6000],[4000,8000],[5000,10000],[8000,16000],[10000,20000],[15000,30000],[20000,40000]],BRK=4;
 // El nivel 1 dura 25 minutos, para que dé tiempo a una vuelta entera; el resto, 15.
 const dur=i=>i===0?1500:900;
-const lname=i=>LV[i]?'Nivel '+(i<BRK?i+1:i):'Descanso',hour=i=>{const m=19*60+15+i*15+(i?10:0);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')},bl=i=>LV[i]?f(LV[i][0])+' / '+f(LV[i][1]):'Se retiran las fichas de 100';
+const lname=i=>LV[i]?'Nivel '+(i<BRK?i+1:i):'Descanso',hour=i=>{const m=19*60+15+i*15+(i?10:0);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')},bl=i=>LV[i]?f(LV[i][0])+' / '+f(LV[i][1]):'15 minutos';
 const CH=[['100',10,'Blanca'],['500',6,'Roja'],['1.000',6,'Azul'],['5.000',2,'Negra']];
 // Cuentas: de todo lo recaudado se quitan los gastos y los sobres; lo demás va a premios.
 const GASTOS=100,EUR=40,MIN1=400; // MIN1: lo mínimo para el primero
 const prizes=(n,bolsa)=>{if(!sc)return[];const p=sc.premios.find(x=>n<=x[0])[1],r=p.map(x=>Math.round(bolsa*x/1000)*10);r[0]=bolsa-sum(r.slice(1));
 if(r[0]<MIN1){const q=Math.max(0,bolsa-MIN1),t=sum(p.slice(1));for(let i=2;i<p.length;i++)r[i]=Math.round(q*p[i]/t/10)*10;r[0]=bolsa-q;r[1]=q-sum(r.slice(2))}return r.sort((a,b)=>b-a)};
-// Sobres: la mitad de 1 €, uno de 80, dos de 25 y el resto de 5. Igual que privado.importes en el servidor.
-const envelopes=n=>{if(n<1)return[];const u=Math.floor(n/2),t=[80,25,25].slice(0,n-u);return[...t,...Array(n-u-t.length).fill(5),...Array(u).fill(1)]};
+// Sobres: la mitad de 1 € (menos cuatro, que son partidas de bolos), uno de 80, dos de 25 y el resto de 5. Igual que privado.importes en el servidor.
+const envelopes=n=>{if(n<1)return[];const u=Math.floor(n/2),t=[80,25,25].slice(0,n-u);return[...t,...Array(n-u-t.length).fill(5),...Array(u-Math.min(4,u)).fill(1),...Array(Math.min(4,u)).fill(0)]};
+// Un sobre de 0 es una partida de bolos gratis: no suma euros.
+const imp=v=>v===0?'Bolos':v+' €';
 const enSobres=()=>S.closed?sum(S.quedan)+sum(S.P.map(p=>p.am||0)):sum(envelopes(alive().length-1)),bolsa=()=>Math.max(0,total()-GASTOS-enSobres());
 // Recompras de 20, 30 o 40 €, a 500 fichas por euro. p.re guarda con cuánto ha vuelto a entrar cada vez.
 const FE=500,rec=p=>[...(p.re||[]),...Array(Math.max(0,p.rb-(p.re||[]).length)).fill(EUR)],recTxt=p=>rec(p).map(eur).join(' y ');
@@ -43,9 +45,10 @@ const beep=n=>{if(!snd||!ac)return;for(let i=0;i<n;i++){const o=ac.createOscilla
 const alive=()=>S.P.filter(p=>!p.pos),tablesOf=A=>[...new Set(A.map(p=>p.t))].filter(Boolean).sort((a,b)=>a-b),tn=t=>t===9?'Mesa final':'Mesa '+t,tl=t=>tn(t).toLowerCase(),pend=()=>S.P.map((p,i)=>i).filter(i=>S.P[i].by&&S.P[i].am==null);
 const names=by=>by.map(i=>S.P[i].name).join(', ').replace(/, ([^,]*)$/,' y $1'),isDone=()=>!!S.pact||S.P.length>1&&alive().length===1,busy=()=>shown<99||!!spin;
 const bars=a=>a.map((v,i)=>`<div class="pr"><b>${i+1}.º</b><div class="bar"><i style="width:${v/a[0]*100||0}%"></i></div><b>${eur(v)}</b></div>`).join('');
-const groups=a=>{const c={};a.forEach(v=>c[v]=(c[v]||0)+1);return Object.keys(c).sort((x,y)=>y-x).map(v=>`<span class="tag">${c[v]} de ${v} €</span>`).join('')};
+const groups=a=>{const c={};a.forEach(v=>c[v]=(c[v]||0)+1);return Object.keys(c).sort((x,y)=>y-x).map(v=>`<span class="tag">${+v?`${c[v]} de ${v} €`:bolTxt(c[v])}</span>`).join('')};
 // Lo que se lleva cada uno: premio o pacto, más sus sobres.
 const envOf=i=>sum(S.P.filter(x=>x.am!=null&&x.by.includes(i)).map(x=>x.am/x.by.length));
+const bolosOf=i=>S.P.filter(x=>x.am===0&&x.by.includes(i)).length,bolTxt=n=>n===1?'una partida de bolos':`${n} partidas de bolos`;
 const prizeOf=(p,i)=>{if(S.pact&&!p.pos)return S.pact[i]||0;const z=prizes(equiv(),bolsa());return isDone()||p.pos?z[(p.pos||1)-1]||0:0};
 
 const days=(y,m,d)=>{const n=new Date();return Math.round((new Date(y,m,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
@@ -83,7 +86,7 @@ if(k<T.length)return[`Quedan ${A.length}: cabéis en ${k} mesas.`,btn(`Cerrar la
 if(mx-mn>1)return[`La ${tl(big)} tiene ${mx} y la ${tl(lit)}, ${mn}.`,btn(`Sacar a uno de la ${tl(big)}`,'pull',`data-t="${big}" data-to="${lit}"`)];
 if(!S.run)return[S.lv===0&&S.sec===dur(0)?'Mesas listas. Pon el reloj en marcha al repartir.':'El reloj está en pausa.',btn('Poner en marcha','run')];
 if(!S.closed)return['Recompras abiertas hasta que acabe el nivel 4. Si alguien se queda a cero, toca su nombre en la mesa.',btn('Ver las mesas','mesas')];
-if(S.lv===BRK)return['Descanso. Cambiad las fichas de 100. Si la última mano acaba en recompra, todavía se puede apuntar.',btn('Ver los sobres','sobres')];
+if(S.lv===BRK)return['Descanso. Si la última mano acaba en recompra, todavía se puede apuntar.',btn('Ver los sobres','sobres')];
 return['Cuando alguien caiga, toca su nombre en la mesa y di quién lo elimina.',btn('Ver las mesas','mesas')]};
 const mesas=()=>{const A=alive(),T=tablesOf(A),dr=shown<A.length,L=S.cnt&&A.length?A.reduce((a,b)=>b.st>a.st?b:a):null,last=dr&&shown?A.find(p=>p.o===shown-1):null;
 $('mh').textContent=dr?(last?`${last.name}: ${tl(last.t)}, sitio ${last.s}`:'Sorteando…'):spin?`Sale uno de la ${tl(spin.t)}…`:!T.length?'Aún no hay mesas':T[0]===9?'Mesa final':T.length===1?'1 mesa':T.length+' mesas';
@@ -105,9 +108,9 @@ $('pause').textContent=S.run?'❚❚ Pausar':'► Reanudar';if(on&&S.lv===0&&S.s
 $('rail').innerHTML=LV.map((l,i)=>`<li class="${on&&i<S.lv?'past':on&&i===S.lv?'cur':''}"><small>${lname(i)}</small><b>${l?f(l[0]):'Cena'}</b><span>${l?f(l[1]):'15 min'}</span></li>`).join('');
 {const c=$('rail').querySelector('.cur');if(c)$('rail').scrollLeft=Math.max(0,c.offsetLeft-$('rail').offsetLeft-110)}
 $('st').innerHTML=(on?[[A.length+' de '+S.P.length,'siguen vivos'],[f(Math.round((total()-novs()*EUR)*FE/A.length)),'fichas de media'],[eur(bolsa()),'en premios'],[eur(S.closed?sum(cE):enSobres()),S.closed?'en sobres cerrados':'para sobres']]:[[S.pre.length,'apuntados'],[paid,'pagados']]).map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
-const cash=S.P.map((p,i)=>({p,i,z:prizeOf(p,i),e:envOf(i)})).filter(x=>x.z+x.e>0).sort((a,b)=>b.z+b.e-a.z-a.e);
+const cash=S.P.map((p,i)=>({p,i,z:prizeOf(p,i),e:envOf(i),b:bolosOf(i)})).filter(x=>x.z+x.e>0||x.b).sort((a,b)=>b.z+b.e-a.z-a.e);
 $('podb').hidden=!done;$('payb').hidden=!done;$('plb').hidden=!on||done;if(done){$('pod').innerHTML=S.pact?`<h1>Pacto</h1><p style="margin:12px 0 20px">${esc(names(A.map(p=>S.P.indexOf(p))))} se reparten el final.</p>`:`<h1>Gana ${esc(A[0].name)}</h1><p style="margin:12px 0 20px">Esto se lleva cada uno, entre premios y sobres.</p>`;
-const li=x=>`<span>${esc(x.p.name)}<br><small class="mut" style="font-weight:400">${[x.z?`${eur(x.z)} de ${S.pact&&!x.p.pos?'pacto':'premio'}`:'',x.e?`${eur(x.e)} en sobres`:''].filter(Boolean).join(' y ')}</small></span><b>${eur(x.z+x.e)}</b>`;
+const li=x=>`<span>${esc(x.p.name)}<br><small class="mut" style="font-weight:400">${[x.z?`${eur(x.z)} de ${S.pact&&!x.p.pos?'pacto':'premio'}`:'',x.e?`${eur(x.e)} en sobres`:'',x.b?bolTxt(x.b):''].filter(Boolean).join(' y ')}</small></span><b>${eur(x.z+x.e)}</b>`;
 $('cash').innerHTML=cash.map(x=>`<li class="row">${li(x)}</li>`).join('');$('payout').innerHTML=(pd.length?`<li class="msg">Faltan ${pd.length} sobres por abrir. Los totales aún pueden subir.</li>`:'')+cash.map(x=>`<li class="row">${li(x)}<button data-out="${x.i}" class="${x.p.paid?'':'main'}">${x.p.paid?'✓ Pagado':'Pagar'}</button></li>`).join('')}
 const B=A.slice().sort((a,b)=>S.cnt?b.st-a.st:0);$('th').textContent=!on?'Clasificación':done?'Clasificación final':S.cnt?`Va líder ${B[0].name}`:`${A.length} en juego`;$('fh').textContent=S.cnt&&!done?'Fichas o premio':'Premio';
 $('rank').innerHTML=on?B.map(p=>`<tr><td>${S.pact?'Pacto':done?'1.º':'Vivo'}</td><td><b>${esc(p.name)}</b>${p.rb?`<small>${p.rb===1?'Recompra':'Recompras'} de ${recTxt(p)}</small>`:''}</td><td>${p.t===9?'Final':p.t}</td><td>${done?eur(prizeOf(p,S.P.indexOf(p))):S.cnt?f(p.st):'–'}</td></tr>`).join('')+S.P.filter(p=>p.pos).sort((a,b)=>a.pos-b.pos).map(p=>`<tr class="out"><td>${p.pos}.º</td><td><b>${esc(p.name)}</b><small>${p.by?'Lo elimina '+esc(names(p.by)):'Cayó en las recompras'}</small></td><td>Fuera</td><td>${pz[p.pos-1]?eur(pz[p.pos-1]):'–'}</td></tr>`).join(''):'<tr><td colspan="4" class="mut" style="text-align:left">Aquí saldrán los vivos y los eliminados.</td></tr>';
@@ -117,8 +120,8 @@ $('snd').textContent=snd?'Aviso sonoro: sí':'Aviso sonoro: no';$('tcall').hidde
 mesas();
 $('pn').textContent=pd.length||'';$('pn').hidden=!pd.length;$('pendb').hidden=!pd.length;$('pend').innerHTML=pd.map(i=>`<li class="row"><span>${esc(names(S.P[i].by))}<br><small class="mut" style="font-weight:400">Por eliminar a ${esc(S.P[i].name)}</small></span>${org||S.P[i].by.some(k=>mio(S.P[k].name))?`<button class="main" data-open="${i}">Abrir sobre</button>`:'<span class="tag">Sin abrir</span>'}</li>`).join('');
 $('eh').textContent=!S.closed?`${eur(enSobres())} para los sobres, por ahora`:cE.length>1?`Quedan ${cE.length} sobres cerrados`:cE.length?'Queda 1 sobre cerrado':'Todos los sobres abiertos';
-$('envs').innerHTML=S.env.map(e=>`<div class="env ${e.o?'o':''}">${e.o?e.a+' €':''}</div>`).join('');$('left').innerHTML=!S.closed?'<span class="mut">Los sobres se crean al cerrar las recompras. Habrá uno por cada eliminación que quede.</span>':cE.length?'<span>Dentro queda:</span>'+groups(cE):'';
-$('hunt').innerHTML=S.P.map((p,i)=>({n:p.name,c:S.P.filter(x=>x.am!=null&&x.by.includes(i)).length,e:envOf(i)})).filter(x=>x.c).sort((a,b)=>b.e-a.e).map(x=>`<li class="row"><span>${esc(x.n)}</span><span class="mut" style="font-weight:400">${x.c} ${x.c===1?'sobre':'sobres'}</span><b>${eur(x.e)}</b></li>`).join('')||'<li class="mut">Todavía nadie ha abierto ninguno.</li>';
+$('envs').innerHTML=S.env.map(e=>`<div class="env ${e.o?'o':''}">${e.o?imp(e.a):''}</div>`).join('');$('left').innerHTML=!S.closed?'<span class="mut">Los sobres se crean al cerrar las recompras. Habrá uno por cada eliminación que quede.</span>':cE.length?'<span>Dentro queda:</span>'+groups(cE):'';
+$('hunt').innerHTML=S.P.map((p,i)=>({n:p.name,c:S.P.filter(x=>x.am!=null&&x.by.includes(i)).length,e:envOf(i),b:bolosOf(i)})).filter(x=>x.c).sort((a,b)=>b.e-a.e).map(x=>`<li class="row"><span>${esc(x.n)}</span><span class="mut" style="font-weight:400">${x.c} ${x.c===1?'sobre':'sobres'}${x.b?`, con ${bolTxt(x.b)}`:''}</span><b>${eur(x.e)}</b></li>`).join('')||'<li class="mut">Todavía nadie ha abierto ninguno.</li>';
 $('qp').textContent=S.closed?'Toca a quien caiga y di quién lo elimina.':'Toca a quien se quede a cero.';
 $('pl').innerHTML=A.map(p=>`<button data-p="${S.P.indexOf(p)}" ${busy()?'disabled':''}>${esc(p.name)}<small>${tn(p.t)}, sitio ${p.s}${p.rb?`<br>Recompró ${recTxt(p)}`:''}</small></button>`).join('');
 };
@@ -152,7 +155,7 @@ $('tin').innerHTML=!oth.length?'<p>Es la única mesa. Si queréis, se pueden sor
 const pot=()=>sum(prizes(equiv(),bolsa()).slice(0,alive().length))+sum(S.quedan);
 const psum=()=>{const d=pot()-sum([...$('pf').querySelectorAll('input')].map(i=>Math.max(0,+i.value||0))),ok=Math.abs(d)<.005;$('pr').textContent=ok?'Cuadra.':d>0?`Faltan ${eur(d)} por repartir.`:`Sobran ${eur(-d)}.`;$('pok').disabled=!ok};
 $('pf').oninput=psum;
-$('pactb').onclick=()=>{if(pend().length){toast('Antes hay que abrir los sobres pendientes.');return goTo('sobres')}const A=alive(),t=pot(),b=Math.floor(t/A.length);$('pi').textContent=`Hay ${eur(t)} por repartir, contando los sobres cerrados. Pon lo que se lleva cada uno.`;$('pf').innerHTML=A.map((p,i)=>`<label class="two" style="margin-top:8px"><span style="align-self:center">${esc(p.name)}</span><input type="number" min="0" inputmode="decimal" id="pa${S.P.indexOf(p)}" value="${b+(i<t-b*A.length?1:0)}"></label>`).join('');psum();$('pdl').showModal()};
+$('pactb').onclick=()=>{if(pend().length){toast('Antes hay que abrir los sobres pendientes.');return goTo('sobres')}const A=alive(),t=pot(),b=Math.floor(t/A.length);$('pi').textContent=`Hay ${eur(t)} por repartir, contando los sobres cerrados. Pon lo que se lleva cada uno.${S.quedan.includes(0)?` En los sobres cerrados queda ${bolTxt(S.quedan.filter(v=>!v).length)}: decidid aparte para quién.`:''}`;$('pf').innerHTML=A.map((p,i)=>`<label class="two" style="margin-top:8px"><span style="align-self:center">${esc(p.name)}</span><input type="number" min="0" inputmode="decimal" id="pa${S.P.indexOf(p)}" value="${b+(i<t-b*A.length?1:0)}"></label>`).join('');psum();$('pdl').showModal()};
 $('pok').onclick=()=>{mark('pacto');S.pact={};alive().forEach(p=>{const i=S.P.indexOf(p);S.pact[i]=+$('pa'+i).value||0});parar();say('Pacto en la mesa final');$('pdl').close();render();goTo('directo')};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!ac&&window.AudioContext)try{ac=new AudioContext()}catch{}
 if(d.v)goTo(d.v);if(d.x)$(d.x).close();
@@ -170,7 +173,7 @@ else if(b.closest('#tin')&&!d.act){if(d.to)tto=+d.to;if(d.w)twho=twho===+d.w?nul
 if(d.p){sel=+d.p;kills=[];foto=huella();const p=S.P[sel];$('sn').textContent=p.name;$('stack').value=S.cnt?p.st:'';$('shr').hidden=!rc();$('shk').hidden=rc();$('rbt').textContent=p.rb<2?`Con el Bizum recibido, ¿con cuánto vuelve? Lleva ${p.rb} de 2 recompras${p.rb?` (${recTxt(p)})`:''}.`:`Ya ha recomprado 2 veces (${recTxt(p)}).`;$('rbs').hidden=p.rb>1;$('kill').disabled=true;$('by').innerHTML=alive().filter(x=>x!==p&&x.t===p.t).map(x=>`<button data-k="${S.P.indexOf(x)}" aria-pressed="false">${esc(x.name)}</button>`).join('');$('sheet').showModal()}
 if(d.k){const k=+d.k;kills=kills.includes(k)?kills.filter(x=>x!==k):[...kills,k].slice(-3);$('by').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',kills.includes(+x.dataset.k)));$('kill').disabled=!kills.length}
 if(d.open){vic=+d.open;const p=S.P[vic];$('et').textContent=`${names(p.by)}, ${p.by.length>1?'elegid':'elige'} un sobre`;$('es').textContent=`Por eliminar a ${p.name}.`;$('choose').innerHTML=S.env.map((x,i)=>x.o?'':`<button class="env" data-e="${i}" aria-label="Sobre ${i+1}"></button>`).join('');$('choose').hidden=false;$('bigenv').hidden=true;$('bigenv').classList.remove('open');$('ew').textContent='';$('ec').textContent='Ahora no';$('env').showModal()}
-if(d.e){const v=vic,by=S.P[v].by,z=[...$('choose').children];z.forEach(x=>x.disabled=true);pide('abrir_sobre',{p_victima:v,p_sobre:+d.e,p_llaves:Object.values(mias())}).then(r=>{$('choose').hidden=true;$('amt').textContent=r.importe+' €';$('bigenv').hidden=false;$('bigenv').offsetWidth;$('bigenv').classList.add('open');$('ew').textContent=by.length>1?`${eur(r.importe/by.length)} para cada uno.`:`${r.importe} € para ${names(by)}.`;$('ec').textContent='Seguir';beep(r.importe>=50?4:1)},x=>{$('env').close();toast(x.message);leer()})}});
+if(d.e){const v=vic,by=S.P[v].by,z=[...$('choose').children];z.forEach(x=>x.disabled=true);pide('abrir_sobre',{p_victima:v,p_sobre:+d.e,p_llaves:Object.values(mias())}).then(r=>{$('choose').hidden=true;$('amt').textContent=imp(r.importe);$('bigenv').hidden=false;$('bigenv').offsetWidth;$('bigenv').classList.add('open');$('ew').textContent=r.importe===0?`Una partida de bolos gratis para ${names(by)}.`:by.length>1?`${eur(r.importe/by.length)} para cada uno.`:`${r.importe} € para ${names(by)}.`;$('ec').textContent='Seguir';beep(r.importe>=50||r.importe===0?4:1)},x=>{$('env').close();toast(x.message);leer()})}});
 $('snd').onclick=()=>{snd=!snd;render();beep(1)};$('tm').onclick=run;
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&org&&!$('v-directo').hidden&&!$('live').hidden&&!e.target.closest('button,input,dialog')){e.preventDefault();run()}});
 $('savest').onclick=()=>{mark('recuento');S.P[sel].st=Math.max(0,Math.round(+$('stack').value||0));S.cnt=true;$('sheet').close();render()};$('cx').onclick=()=>$('sheet').close();
